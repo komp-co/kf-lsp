@@ -1,5 +1,6 @@
 import core.assert.assert_eq
 import komp_lsp.protocol.*
+import testing.test
 
 fun inlays_answer(): String {
     return String.from("{\"id\":1,\"result\":{\"inlays\":[{\"byte_offset\":5,\"label\":\": int32\"},") +

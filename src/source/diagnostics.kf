@@ -1,7 +1,6 @@
 // A `kflatc serve` check answer, turned into LSP diagnostics grouped by the
 // file they are about.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.*

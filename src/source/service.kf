@@ -2,7 +2,6 @@
 // need, open documents staged with it, and each edited crate checked once
 // typing pauses.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.compiler.*
 import komp_lsp.protocol.*

@@ -1,4 +1,5 @@
 import core.assert.assert_eq
+import testing.test
 
 fun references_answer(): String {
     return String.from("{\"id\":1,\"result\":{") +

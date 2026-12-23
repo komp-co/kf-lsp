@@ -2,7 +2,6 @@
 // and the Fetch and Update all lenses. What a finished job reports is
 // republished on the project's open manifests.
 
-import alloc.list.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
 

@@ -1,3 +1,4 @@
+import testing.test
 fun watched_body(): String {
     val lock = "{\"uri\":\"file:///p/kf.lock\",\"type\":2}"
     val manifest = "{\"type\":1,\"uri\":\"file:///p/kf.toml\"}"

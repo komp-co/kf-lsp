@@ -4,11 +4,10 @@
 // every keystroke otherwise. The index is always read as the cache has it,
 // so no question waits on the network.
 
-import alloc.list.*
 import alloc.path.Path
 import std.fs.TempDir
-import std.fs.read_to_string
 import std.process.Command
+import std.fs.File
 
 @derive(Clone)
 struct VersionsOf {
@@ -171,7 +170,7 @@ impl Komp {
         if !operand.is_empty() { command.arg(operand) }
         command.stdout_to(Path.new(output.as_str()))
         if !command.status().success() { return null }
-        val text = when (read_to_string(output.as_str())) {
+        val text = when (File.read(output.as_str())) {
             Ok(read) => read.clone()
             Err(_error) => String.from("")
         }

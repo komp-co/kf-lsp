@@ -1,7 +1,6 @@
 // Hover in kf.toml and lint.toml: a package's versions and index, a lint's
 // description and options, a group's lints.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*

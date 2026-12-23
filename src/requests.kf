@@ -1,7 +1,6 @@
 // Which side answers a request about a document: kf.toml and lint.toml are
 // answered from what komp reports, every other file by the compiler.
 
-import alloc.list.*
 import komp_lsp.manifest.*
 import komp_lsp.protocol.*
 import komp_lsp.source.*

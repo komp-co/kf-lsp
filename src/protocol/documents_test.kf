@@ -1,4 +1,5 @@
 import core.assert.assert_eq
+import testing.test
 
 @test
 fun an_open_document_is_found_by_path(): void {

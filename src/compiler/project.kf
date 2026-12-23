@@ -1,13 +1,12 @@
 // The project as `komp metadata` describes it: where the compiler is, where
 // the interfaces are, and each crate's root and what it loads.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import alloc.path.Path
 import std.fs.TempDir
-import std.fs.read_to_string
 import std.process.Command
+import std.fs.File
 
 @derive(Clone)
 pub struct CrateEntry {
@@ -125,7 +124,7 @@ impl Project {
             *failure = "`${komp} metadata ${root}` exited ${status.exit_code()}"
             return null
         }
-        val text = when (read_to_string(output.as_str())) {
+        val text = when (File.read(output.as_str())) {
             Ok(read) => read.clone()
             Err(error) => String.from("")
         }

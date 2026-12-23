@@ -1,7 +1,6 @@
 // Completion in kf.toml and lint.toml: tables, keys, packages and their
 // versions, toolchains, and lints with their levels and options.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
@@ -79,7 +78,7 @@ mutating fun ManifestService.project_candidates(at: &ManifestSpot): List<Candida
 /// or its version: newest first, yanked ones left out, each marked when the
 /// cache holds it.
 mutating fun ManifestService.package_candidates(manifest: &Manifest, at: &ManifestSpot,
-                                                dependency: bool): List<Candidate> {
+    dependency: bool): List<Candidate> {
     var out = List.new<Candidate>()
     if at.kind == SpotKind.Key {
         val catalog = self.komp.catalog()

@@ -2,7 +2,6 @@
 // function, as commands the client runs in a terminal or task. Found by
 // reading the lines, so they stay while the file does not compile.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.protocol.*
 

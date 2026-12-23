@@ -1,7 +1,6 @@
 // The language server's state, and what each message from the editor does
 // to it.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.manifest.*

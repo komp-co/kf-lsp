@@ -2,7 +2,6 @@
 // check so that a code-action request, which a client sends on every cursor
 // move, is answered without checking again.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.protocol.*
 

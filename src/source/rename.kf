@@ -1,7 +1,6 @@
 // The compiler's `rename` answer as LSP's prepare-rename and rename
 // results.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.*

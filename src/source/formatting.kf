@@ -1,13 +1,12 @@
 // `textDocument/formatting`: the open text run through `komp fmt`, which
 // uses the formatter the project pins, and handed back as one edit.
 
-import alloc.list.*
 import alloc.path.Path
 import json.writer.*
 import komp_lsp.protocol.*
 import std.fs.TempDir
-import std.fs.write_text
 import std.process.Command
+import std.fs.File
 
 /// One edit replacing the whole of `path`'s open text with `komp fmt`'s
 /// result; no edits when it is formatted already, or the formatter could
@@ -16,7 +15,7 @@ pub mutating fun SourceService.format(path: str, documents: &Documents, messages
     val text = documents.text_of(path)
     val scratch = TempDir.new("komp-lsp-fmt")
     val copy = "${scratch.path().as_str()}/${path.file_name()}"
-    if write_text(copy.as_str(), text.as_str()).is_err() { return String.from("[]") }
+    if File.write(copy.as_str(), text.as_str()).is_err() { return String.from("[]") }
     var command = Command.new(self.komp.as_str())
     command.arg("fmt")
     command.arg(copy.as_str())

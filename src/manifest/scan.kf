@@ -1,8 +1,6 @@
 // A kf.toml or lint.toml read line by line, as far as an editor needs: the
 // table each `key = value` row sits in, and where the cursor is.
 
-import alloc.list.*
-
 /// A kf.toml or lint.toml, and its rows.
 pub struct Manifest {
     pub val text: String
@@ -153,7 +151,7 @@ pub struct ManifestSpot {
 }
 
 fun spot(table: String, kind: SpotKind, key: str, inner_key: str, in_braces: bool, start: uint64,
-         quoted: bool): ManifestSpot {
+    quoted: bool): ManifestSpot {
     return ManifestSpot {
         table: table, kind: kind, key: String.from(key), inner_key: String.from(inner_key), in_braces: in_braces,
         start: start, quoted: quoted

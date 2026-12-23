@@ -1,10 +1,9 @@
 // A workspace kf.toml changed on disk: the project the compiler checks is
 // loaded again, and the open files staged with the new compiler.
 
-import alloc.list.*
 import komp_lsp.compiler.*
 import komp_lsp.protocol.*
-import std.fs.read_to_string
+import std.fs.File
 
 /// A member kf.toml's text when the project was loaded.
 @derive(Clone)
@@ -55,7 +54,7 @@ pub mutating fun SourceService.manifest_changed(path: str, documents: &Documents
 }
 
 fun disk_text(path: str): String {
-    return when (read_to_string(path)) {
+    return when (File.read(path)) {
         Ok(text) => text.clone()
         Err(_error) => String.from("")
     }

@@ -1,7 +1,6 @@
 // The compiler's outline answers — symbols, folding and selection ranges,
 // in byte offsets — as LSP's shapes, in lines and characters.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.*

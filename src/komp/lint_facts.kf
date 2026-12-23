@@ -1,7 +1,6 @@
 // `komp lint --list --format=json` read back: every group, and every lint
 // with its level and options.
 
-import alloc.list.*
 import json.reader.*
 import komp_lsp.protocol.strings_at
 import komp_lsp.protocol.value_at

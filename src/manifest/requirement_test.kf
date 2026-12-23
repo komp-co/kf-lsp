@@ -1,3 +1,4 @@
+import testing.test
 fun requirement_text(text: str): String {
     val manifest = Manifest.parse(text)
     val span = manifest.requirement_span(&manifest.rows[0]) ?: return String.from("<none>")

@@ -1,3 +1,4 @@
+import testing.test
 @test
 fun a_request_keeps_its_integer_id(): void {
     val message = Message.parse("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"shutdown\"}")

@@ -3,7 +3,10 @@ name = "komp_lsp"
 description = "The KFlat language server; editors start it with `komp lsp`"
 version = "0.4.0"
 kind = "bin"
-kflat = "0.6"
+kflat = "0.30"
 
 [dependencies]
 json = "0.2"
+
+[dev-dependencies]
+komp_test = "0.2"

@@ -1,7 +1,6 @@
 // A kf.toml's problems as the editor sees them: published diagnostics, and
 // the quick fixes that raise a requirement.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.protocol.*
 

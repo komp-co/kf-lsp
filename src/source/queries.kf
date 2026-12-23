@@ -1,7 +1,6 @@
 // What the server answers about a source file: each request put to the
 // compiler as its question, and the answer turned into LSP's result.
 
-import alloc.list.*
 import json.quote.*
 import json.reader.*
 import json.writer.*

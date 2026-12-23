@@ -3,7 +3,6 @@
 // komp writes the interfaces again in the background, and the workspace
 // crates that load one that changed are checked against it.
 
-import alloc.list.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
 

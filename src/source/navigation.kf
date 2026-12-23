@@ -2,7 +2,6 @@
 // locations: where a name is declared, where it is used, and what implements
 // it.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.file_uri

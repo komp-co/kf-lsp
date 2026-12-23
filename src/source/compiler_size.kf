@@ -1,10 +1,9 @@
 // `kflatc serve` keeps some of what each typing allocates. Past a limit it is
 // started afresh and the open files staged with it again.
 
-import alloc.list.*
 import komp_lsp.compiler.*
 import komp_lsp.protocol.*
-import std.fs.read_to_string
+import std.fs.File
 
 /// The resident size, in KiB, past which the compiler is restarted.
 fun compiler_size_limit_kb(): uint64 {
@@ -30,7 +29,7 @@ fun resident_kb_in(status: str): uint64 {
 
 /// 0 where there is no `/proc` to ask.
 fun resident_kb(pid: int32): uint64 {
-    return when (read_to_string("/proc/${pid}/status")) {
+    return when (File.read("/proc/${pid}/status")) {
         Ok(text) => resident_kb_in(text.as_str())
         Err(_error) => 0
     }

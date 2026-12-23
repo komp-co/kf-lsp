@@ -1,12 +1,11 @@
 // `kflatc serve` as a child process: one request line out, one answer line
 // back.
 
-import alloc.list.*
 import json.writer.*
-import std.fs.is_file
 import std.process.Child
 import std.process.Command
 import std.reader.Reader
+import std.fs.File
 
 pub struct Compiler {
     var child: Child
@@ -22,7 +21,7 @@ impl Compiler {
     /// `Clone`, and unwrapping a named `Result` of one copies it, so the copy
     /// left behind would kill the process when it goes out of scope.
     pub static fun start(kflatc: str, into: &var List<Compiler>): String {
-        if !is_file(kflatc) { return "there is no ${kflatc} to run" }
+        if !File.is_file(kflatc) { return "there is no ${kflatc} to run" }
         var command = Command.new(kflatc)
         command.arg("serve")
         var child = command.spawn().unwrap()

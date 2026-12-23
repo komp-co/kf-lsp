@@ -1,7 +1,6 @@
 // A komp command run in the background, for what may wait on the network:
 // the server polls it between messages instead of blocking on it.
 
-import alloc.list.*
 import std.process.*
 
 @derive(Copy, Equal)

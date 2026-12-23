@@ -1,7 +1,6 @@
 // Inlay hints in kf.toml: after each index package and tool, the version
 // kf.lock holds and the newest the index offers.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
@@ -9,7 +8,7 @@ import komp_lsp.protocol.*
 /// `textDocument/inlayHint`'s result for the rows on lines `first_line` to
 /// `last_line`.
 mutating fun ManifestService.inlay_hints(path: str, manifest: &Manifest, view: &TextView, first_line: uint64,
-                                         last_line: uint64): String {
+    last_line: uint64): String {
     var writer = JsonWriter.new()
     writer.begin_array()
     if path.ends_with("/kf.toml") {

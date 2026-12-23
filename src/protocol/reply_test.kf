@@ -1,3 +1,4 @@
+import testing.test
 @test
 fun a_result_reply_carries_the_id_and_result(): void {
     assert_eq("7".result_reply("null").as_str(), "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":null}", "result")

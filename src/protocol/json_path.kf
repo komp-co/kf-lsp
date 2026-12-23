@@ -1,7 +1,6 @@
 // Reading one field deep inside a JSON message, by the dotted keys that
 // lead to it through nested objects: `params.textDocument.uri`.
 
-import alloc.list.*
 import json.reader.*
 
 /// A reader standing at the value `path` leads to; `null` when a key is

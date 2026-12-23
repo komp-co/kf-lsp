@@ -1,6 +1,6 @@
-import alloc.list.*
 import core.assert.assert_eq
 import komp_lsp.komp.*
+import testing.test
 
 fun outdated_fact(locked: str, allowed: str, newest: str, error: str): List<OutdatedRow> {
     var out = List.new<OutdatedRow>()

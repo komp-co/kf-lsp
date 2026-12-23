@@ -3,6 +3,12 @@ schema = 1
 
 [[package]]
 name = "json"
+version = "0.2.1"
+source = { git = "https://github.com/komp-co/json", rev = "42171d5f4a9cd7f2b4a9fd5143d18d872cfce92d" }
+index = "https://github.com/komp-co/index"
+
+[[package]]
+name = "komp_test"
 version = "0.2.0"
-source = { git = "https://github.com/komp-co/json.git", rev = "44a09fc776814a7aa1871619f1c1b5786a9d5b43" }
+source = { git = "https://github.com/komp-co/komp-test", rev = "5630350474473a769bb3182e3a3f639cc981d205" }
 index = "https://github.com/komp-co/index"

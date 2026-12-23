@@ -1,5 +1,6 @@
 import core.assert.assert_eq
 import komp_lsp.protocol.*
+import testing.test
 
 @test
 fun a_call_shows_its_signature_over_its_type(): void {
