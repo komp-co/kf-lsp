@@ -38,34 +38,34 @@ pub fun Manifest.problems(facts: &List<OutdatedRow>, cached: &List<String>, fail
 fun Manifest.row_problems(row: &ManifestRow, fact: &OutdatedRow, cached: &List<String>, out: &var List<Problem>): void {
     val name = fact.name.as_str()
     if !fact.error.is_empty() {
-        val severity = if fact.error.as_str().contains("not in the cache yet") {
+        val severity = if fact.error.contains("not in the cache yet") {
             information_severity()
         } else {
             error_severity()
         }
-        out.push(problem(severity, row.key_start, row.key_end, fact.error.as_str()))
+        out.push(problem(severity, row.key_start, row.key_end, fact.error))
         return
     }
     val span = self.requirement_span(row) ?: Span { start: row.value_start, end: row.value_end }
-    val raised = raised_requirement(fact.requirement.as_str(), fact.newest.as_str())
+    val raised = raised_requirement(fact.requirement, fact.newest)
     if fact.allowed.is_empty() {
         var message = "no version of `${name}` matches \"${fact.requirement}\""
         if !fact.newest.is_empty() { message.append("; the newest is ${fact.newest}".as_str()) }
-        out.push(raising(error_severity(), &span, message.as_str(), raised.as_str()))
+        out.push(raising(error_severity(), &span, message, raised))
         return
     }
     if fact.section.as_str() == "dependencies" {
         if fact.locked.is_empty() {
             val message = "`${name}` is not fetched yet: kf.lock holds no version of it"
-            out.push(problem(information_severity(), row.key_start, row.key_end, message.as_str()))
+            out.push(problem(information_severity(), row.key_start, row.key_end, message))
         } else if !cached.contains(&"${name}@${fact.locked}") {
             val message = "`${name}` ${fact.locked} is locked but not in the cache"
-            out.push(problem(information_severity(), row.key_start, row.key_end, message.as_str()))
+            out.push(problem(information_severity(), row.key_start, row.key_end, message))
         }
     }
     if !fact.newest.is_empty() && fact.newest.as_str() != fact.allowed.as_str() && !raised.is_empty() {
         val message = "`${name}` ${fact.newest} is out; \"${fact.requirement}\" allows up to ${fact.allowed}"
-        out.push(raising(hint_severity(), &span, message.as_str(), raised.as_str()))
+        out.push(raising(hint_severity(), &span, message, raised))
     }
 }
 
@@ -74,11 +74,11 @@ fun Manifest.row_problems(row: &ManifestRow, fact: &OutdatedRow, cached: &List<S
 fun Manifest.failure_problem(message: str): Problem {
     while row in &self.rows {
         val named = "`${row.key}`"
-        if row.table.as_str() == "dependencies" && message.contains(named.as_str()) {
+        if row.table.as_str() == "dependencies" && message.contains(named) {
             return problem(error_severity(), row.key_start, row.key_end, message)
         }
     }
-    return problem(error_severity(), 0, line_end(self.text.as_str(), 0), message)
+    return problem(error_severity(), 0, line_end(self.text, 0), message)
 }
 
 fun problem(severity: int64, start: uint64, end: uint64, message: str): Problem {

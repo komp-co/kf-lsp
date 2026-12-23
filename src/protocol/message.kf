@@ -36,7 +36,7 @@ impl Message {
 /// A string or integer id as JSON text; `null` for anything else.
 fun read_id(reader: &var JsonReader): String? {
     return when (reader.peek_kind()) {
-        String => Option.Some(reader.read_string().as_str().json_quoted())
+        String => Option.Some(reader.read_string().json_quoted())
         Number => Option.Some("${reader.read_int64()}")
         _ => {
             reader.skip_value()

@@ -93,9 +93,9 @@ fun read_file_span(reader: &var JsonReader): FileSpan? {
 }
 
 mutating fun JsonWriter.write_location(span: &FileSpan, files: &dyn FileText): void {
-    val view = files.view_of(span.file.as_str())
+    val view = files.view_of(span.file)
     self.begin_object()
-    self.field_string("uri", span.file.as_str().file_uri().as_str())
+    self.field_string("uri", span.file.file_uri().as_str())
     self.key("range")
     self.write_range(&view, span.start, span.end)
     self.end_object()

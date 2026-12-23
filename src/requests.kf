@@ -29,11 +29,11 @@ mutating fun Server.request(id: str, method: str, body: str, messages: &var List
     }
     if empty.is_empty() { return null }
     val uri = body.string_at("params.textDocument.uri") ?: return Option.Some(id.result_reply(empty))
-    val path = uri.as_str().file_path() ?: return Option.Some(id.result_reply(empty))
-    if path.as_str().is_manifest() {
-        val text = self.documents.text_of(path.as_str())
-        val result = self.manifests.request(method, body, path.as_str(), text.as_str(), empty)
-        return Option.Some(id.result_reply(result.as_str()))
+    val path = uri.file_path() ?: return Option.Some(id.result_reply(empty))
+    if path.is_manifest() {
+        val text = self.documents.text_of(path)
+        val result = self.manifests.request(method, body, path, text, empty)
+        return Option.Some(id.result_reply(result))
     }
-    return Option.Some(self.source.request(id, method, body, path.as_str(), empty, &self.documents, messages))
+    return Option.Some(self.source.request(id, method, body, path, empty, &self.documents, messages))
 }

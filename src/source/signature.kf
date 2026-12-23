@@ -13,7 +13,7 @@ pub fun Answer.signature_help(): String {
     writer.key("signatures")
     writer.begin_array()
     writer.begin_object()
-    writer.field_string("label", label.as_str())
+    writer.field_string("label", label)
     writer.key("parameters")
     writer.begin_array()
     writer.write_parameters(self)
@@ -31,7 +31,7 @@ mutating fun JsonWriter.write_parameters(answer: &Answer): void {
     while reader.array_has_next() {
         val parameter = read_label(&var reader)
         self.begin_object()
-        self.field_string("label", parameter.as_str())
+        self.field_string("label", parameter)
         self.end_object()
     }
 }

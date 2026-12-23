@@ -48,7 +48,7 @@ impl SourceService {
             }
             _ => self.ask_at("rename", body, path, &view, messages).prepare_rename(&view)
         }
-        return id.result_reply(result.as_str())
+        return id.result_reply(result)
     }
 
     /// A rename's edits, or the compiler's reason for refusing it.
@@ -56,16 +56,16 @@ impl SourceService {
         messages: &var List<String>): String {
         val new_name = body.string_at("params.newName") ?: ""
         val offset = view.request_offset(body)
-        val answer = self.ask_typed("rename", path, offset as int64, new_name.as_str(), messages)
+        val answer = self.ask_typed("rename", path, offset as int64, new_name, messages)
         val refusal = answer.rename_refusal()
         if refusal.is_some() { return id.error_reply(ErrorCode.RequestFailed, (refusal ?: "").as_str()) }
-        return id.result_reply(answer.rename(new_name.as_str(), files).as_str())
+        return id.result_reply(answer.rename(new_name, files).as_str())
     }
 
     /// The compiler's answer to an untyped `question` about `path`.
     mutating fun ask_about(question: str, path: str, messages: &var List<String>): Answer {
         val params = "{\"path\":${path.json_quoted()}}"
-        return Answer.of((self.ask_compiler(question, params.as_str(), messages) ?: "").as_str())
+        return Answer.of((self.ask_compiler(question, params, messages) ?: "").as_str())
     }
 
     /// The compiler's answer to a typed `question` about the position the
@@ -96,7 +96,7 @@ impl SourceService {
         while at in &positions {
             val offset = view.offset_of(at.line, at.character)
             val params = "{\"path\":${path.json_quoted()},\"offset\":${offset}}"
-            val answer = Answer.of((self.ask_compiler("selection", params.as_str(), messages) ?: "").as_str())
+            val answer = Answer.of((self.ask_compiler("selection", params, messages) ?: "").as_str())
             writer.write_raw(answer.selection(view, offset).as_str())
         }
         writer.end_array()

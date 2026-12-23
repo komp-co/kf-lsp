@@ -76,7 +76,7 @@ impl ManifestService {
         val dir = path.parent_dir()
         if self.refreshed.contains(&dir) { return }
         self.refreshed.push(dir.clone())
-        self.queue(JobKind.Refresh, dir.as_str(), messages)
+        self.queue(JobKind.Refresh, dir, messages)
     }
 
     /// A closed kf.toml loses its diagnostics.
@@ -99,12 +99,12 @@ impl ManifestService {
         val known = path.ends_with("/kf.toml") || path.ends_with("/kf.lock") || path.ends_with("/lint.toml")
         if !known { return }
         val dir = path.parent_dir()
-        self.komp.forget(dir.as_str())
-        self.republish(dir.as_str(), documents, messages)
+        self.komp.forget(dir)
+        self.republish(dir, documents, messages)
         if !path.ends_with("/kf.toml") { return }
-        while fact in &self.komp.outdated(dir.as_str()) {
-            if fact.error.as_str().contains("not in the cache yet") {
-                self.queue(JobKind.Refresh, dir.as_str(), messages)
+        while fact in &self.komp.outdated(dir) {
+            if fact.error.contains("not in the cache yet") {
+                self.queue(JobKind.Refresh, dir, messages)
                 return
             }
         }
@@ -120,9 +120,9 @@ impl ManifestService {
     mutating fun problems_of(path: str, manifest: &Manifest): List<Problem> {
         if !path.ends_with("/kf.toml") { return List.new<Problem>() }
         val dir = path.parent_dir()
-        val facts = self.komp.outdated(dir.as_str())
+        val facts = self.komp.outdated(dir)
         val cached = self.komp.cached_sources()
-        return manifest.problems(&facts, &cached, self.failure_in(dir.as_str()).as_str())
+        return manifest.problems(&facts, &cached, self.failure_in(dir).as_str())
     }
 
     fun failure_in(dir: str): String {

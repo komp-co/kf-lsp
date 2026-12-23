@@ -75,7 +75,7 @@ impl Komp {
         val question = if index.is_empty() { String.from("info --offline --format=json") } else {
             "info --offline --format=json --index ${index}"
         }
-        val answer = self.ask(question.as_str(), name) ?: return List.new<PackageVersion>()
+        val answer = self.ask(question, name) ?: return List.new<PackageVersion>()
         val found = PackageVersion.parse_list(answer.as_str())
         self.versions.push(VersionsOf { key: key, versions: found.clone() })
         return found
@@ -111,7 +111,7 @@ impl Komp {
             None => {}
         }
         val answer = self.run("cache list --format=json", "") ?: return List.new<String>()
-        val sources = parse_cached(answer.as_str())
+        val sources = parse_cached(answer)
         self.cached = Option.Some(sources.clone())
         return sources
     }
@@ -119,7 +119,7 @@ impl Komp {
     /// The running komp's version and every installed toolchain's.
     pub fun toolchains(): List<String> {
         val answer = self.run("toolchain list --format=json", "") ?: return List.new<String>()
-        return parse_toolchains(answer.as_str())
+        return parse_toolchains(answer)
     }
 
     /// Drops what was learned about the project in `dir`, whose manifest,
@@ -166,7 +166,7 @@ impl Komp {
         val scratch = TempDir.new("komp-lsp")
         val output = "${scratch.path().as_str()}/answer"
         var command = Command.new(self.path.as_str())
-        while word in &question.split(" ") { command.arg(word.as_str()) }
+        while word in &question.split(" ") { command.arg(word) }
         if !operand.is_empty() { command.arg(operand) }
         command.stdout_to(Path.new(output.as_str()))
         if !command.status().success() { return null }
@@ -174,7 +174,7 @@ impl Komp {
             Ok(read) => read.clone()
             Err(_error) => String.from("")
         }
-        val trimmed: str = text.as_str().trim()
+        val trimmed: str = text.trim()
         if trimmed.is_empty() { return null }
         return Option.Some(String.from(trimmed))
     }

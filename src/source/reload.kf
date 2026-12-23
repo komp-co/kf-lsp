@@ -29,7 +29,7 @@ fun SourceService.manifests_on_disk(): List<KnownManifest> {
 }
 
 fun known_manifest(path: String): KnownManifest {
-    val text = disk_text(path.as_str())
+    val text = disk_text(path)
     return KnownManifest { path: path, text: text }
 }
 
@@ -48,8 +48,8 @@ pub mutating fun SourceService.manifest_changed(path: str, documents: &Documents
     self.known_manifests = List.new<KnownManifest>()
     messages.push(log_message(3, "${path} changed; loading the project again"))
     while open in &documents.paths() {
-        if !open.as_str().ends_with(".kf") { continue }
-        self.edited(open.as_str(), documents.text_of(open.as_str()).as_str(), messages)
+        if !open.ends_with(".kf") { continue }
+        self.edited(open, documents.text_of(open).as_str(), messages)
     }
 }
 

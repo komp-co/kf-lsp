@@ -41,7 +41,7 @@ fun List<Problem>.raise_actions(path: str, view: &TextView, first_line: uint64, 
         writer.begin_object()
         writer.key("range")
         writer.write_range(view, problem.raise_span.start, problem.raise_span.end)
-        writer.field_string("newText", problem.raise_to.as_str())
+        writer.field_string("newText", problem.raise_to)
         writer.end_object()
         writer.end_array()
         writer.end_object()
@@ -58,6 +58,6 @@ fun Problem.diagnostic(view: &TextView): String {
     writer.write_range(view, self.start, self.end)
     writer.field_int64("severity", self.severity)
     writer.field_string("source", "komp")
-    writer.field_string("message", self.message.as_str())
+    writer.field_string("message", self.message)
     return writer.finish()
 }

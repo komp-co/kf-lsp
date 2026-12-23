@@ -15,14 +15,14 @@ pub fun Answer.hover(view: &TextView): String {
     if !shown.is_empty() { markdown.append("```kflat\n${shown}\n```") }
     if !documentation.is_empty() {
         if !markdown.is_empty() { markdown.append("\n---\n") }
-        markdown.append(documentation.as_str())
+        markdown.append(documentation)
     }
     if markdown.is_empty() { return String.from("null") }
     var writer = JsonWriter.object()
     writer.key("contents")
     writer.begin_object()
     writer.field_string("kind", "markdown")
-    writer.field_string("value", markdown.as_str())
+    writer.field_string("value", markdown)
     writer.end_object()
     // A declaration's own name covers no expression: there is no span, and
     // an empty range at 0 would highlight the top of the file.

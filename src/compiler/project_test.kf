@@ -69,7 +69,7 @@ fun check_params_name_the_workspace_dependencies_as_sources(): void {
     val app = project.crate_named("app") ?: empty_entry()
     val params = project.check_params(&app)
     val expected = "\"sources\":[{\"name\":\"geometry\",\"root\":\"/g\",\"loads\":[\"core\"]}]}"
-    assert_eq(params.as_str().ends_with(expected), true, "geometry, not core")
+    assert_eq(params.ends_with(expected), true, "geometry, not core")
 }
 
 @test

@@ -18,7 +18,7 @@ fun main(): int32 {
     while true {
         while true {
             val body = framer.take(&var input) ?: break
-            val outcome = server.handle(body.as_str())
+            val outcome = server.handle(body)
             send_all(&outcome.messages)
             when (outcome.exit_code) {
                 Some(code) => return code

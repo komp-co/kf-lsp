@@ -127,7 +127,7 @@ impl SourceService {
         val project = self.project?.clone() ?: return messages
         val names = project.with_dependents(&dirty)
         while name in &names {
-            val entry = project.crate_named(name.as_str()) ?: continue
+            val entry = project.crate_named(name) ?: continue
             val answer = self.ask_compiler("check", project.check_params(&entry).as_str(), &var messages)
             val text = answer ?: continue
             self.publish_answer(&entry, &Answer.of(text.as_str()), documents, &var messages)
@@ -154,16 +154,16 @@ impl SourceService {
         // Files of this crate that had diagnostics and now have none are
         // cleared; other crates' files are left as they were.
         while path in &self.published {
-            if !path.as_str().starts_with(prefix.as_str()) { now_published.push(path.clone()) }
+            if !path.starts_with(prefix) { now_published.push(path.clone()) }
         }
         while path in &self.published {
-            if path.as_str().starts_with(prefix.as_str()) && reported.position_of_path(path.as_str()).is_none() {
+            if path.starts_with(prefix) && reported.position_of_path(path).is_none() {
                 messages.push(FileDiagnostics.cleared(path.as_str()).notification())
             }
         }
         var now_fixed = List.new<Fix>()
         while fix in &self.fixes {
-            if !fix.path.as_str().starts_with(prefix.as_str()) { now_fixed.push(fix.clone()) }
+            if !fix.path.starts_with(prefix) { now_fixed.push(fix.clone()) }
         }
         while file in &reported {
             messages.push(file.notification())
@@ -182,14 +182,14 @@ impl SourceService {
         var failure = String.from("")
         val loaded = Project.load(self.komp.as_str(), self.root.as_str(), &var failure)
         if loaded.is_none() {
-            messages.push(log_message(1, failure.as_str()))
+            messages.push(log_message(1, failure))
             return false
         }
         val project = loaded ?: return false
         self.build_interfaces()
         val failed = Compiler.start(project.kflatc.as_str(), &var self.compiler)
         if !failed.is_empty() {
-            messages.push(log_message(1, failed.as_str()))
+            messages.push(log_message(1, failed))
             return false
         }
         messages.push(log_message(3, "checking with ${project.kflatc}"))
@@ -204,7 +204,7 @@ impl SourceService {
     fun build_interfaces(): void {
         var command = Command.new(self.komp.as_str())
         command.arg("check")
-        command.arg(self.root.as_str())
+        command.arg(self.root)
         command.stdout_to(Path.new("/dev/null"))
         val _status = command.status()
     }
@@ -231,7 +231,7 @@ fun staged_params(path: str, text: String?): String {
     var writer = JsonWriter.object()
     writer.field_string("path", path)
     when (text) {
-        Some(content) => writer.field_string("text", content.as_str())
+        Some(content) => writer.field_string("text", content)
         None => {}
     }
     return writer.finish()

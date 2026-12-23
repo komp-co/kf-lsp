@@ -55,7 +55,7 @@ impl KompJob {
     /// `komp` started on the project in `dir`; `null` when it cannot be run.
     pub static fun start(komp: str, kind: JobKind, dir: str): KompJob? {
         var command = Command.new(komp)
-        while word in &kind.words() { command.arg(word.as_str()) }
+        while word in &kind.words() { command.arg(word) }
         command.arg(dir)
         // CONSTRAINT: the child is taken from `spawn`'s result in place. Bound to
         // a `val` and unwrapped, the result still owns it when dropped, and the
@@ -75,7 +75,7 @@ impl KompJob {
     pub mutating fun poll(): FinishedJob? {
         while true {
             when (self.child.stdout.read_available(65536)) {
-                Data(text) => self.output.append(text.as_str())
+                Data(text) => self.output.append(text)
                 Pending => return null
                 End => break
                 Failed(_error) => break

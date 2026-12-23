@@ -22,7 +22,7 @@ mutating fun ManifestService.inlay_hints(path: str, manifest: &Manifest, view: &
             writer.begin_object()
             writer.key("position")
             writer.write_position(&at)
-            writer.field_string("label", label.as_str())
+            writer.field_string("label", label)
             writer.field_bool("paddingLeft", true)
             writer.end_object()
         }

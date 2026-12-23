@@ -29,7 +29,7 @@ impl Compiler {
         into.push(Compiler { child: child, answers: answers, next_id: 1 })
         val at = into.size() - 1
         val hello = into[at].request("hello", "{\"protocol\":1}") ?: ""
-        if hello.as_str().contains("\"result\"") { return "" }
+        if hello.contains("\"result\"") { return "" }
         val _stopped = into.pop()
         if hello.is_empty() { return "${kflatc} serve exited" }
         return "${kflatc} serve refused: ${hello}"
@@ -49,7 +49,7 @@ impl Compiler {
         if !params.is_empty() { writer.field_raw("params", params) }
         self.next_id = self.next_id + 1
         val line = "${writer.finish()}\n"
-        if self.child.stdin.write(line.as_str()).is_err() { return null }
+        if self.child.stdin.write(line).is_err() { return null }
         return self.answers.read_line()
     }
 }

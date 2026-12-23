@@ -23,7 +23,7 @@ pub fun SourceService.run_lenses(path: str, documents: &Documents): String {
         val text = documents.text_of(path)
         val view = TextView.of(text.as_str(), self.utf8)
         val dir = self.crate_dir(path)
-        while target in &lens_targets(text.as_str()) {
+        while target in &lens_targets(text) {
             writer.begin_object()
             writer.key("range")
             writer.write_range(&view, target.offset, target.offset)
@@ -33,8 +33,8 @@ pub fun SourceService.run_lenses(path: str, documents: &Documents): String {
             writer.field_string("command", if target.test { "kflat.test" } else { "kflat.run" })
             writer.key("arguments")
             writer.begin_array()
-            writer.write_string(dir.as_str())
-            if target.test { writer.write_string(target.name.as_str()) }
+            writer.write_string(dir)
+            if target.test { writer.write_string(target.name) }
             writer.end_array()
             writer.end_object()
             writer.end_object()
@@ -54,7 +54,7 @@ fun lens_targets(text: str): List<LensTarget> {
         var end = start
         while end < text.byte_len() && text.byte(end) != 10 { end = end + 1 }
         val line = text.substring(start, end)
-        val trimmed: str = line.as_str().trim()
+        val trimmed: str = line.trim()
         if trimmed.starts_with("@") {
             if annotations_start.is_none() { annotations_start = Option.Some(start) }
             if trimmed == "@test" || trimmed.starts_with("@test ") { annotated_test = true }
@@ -64,7 +64,7 @@ fun lens_targets(text: str): List<LensTarget> {
             val declared_at = annotations_start ?: start
             if annotated_test {
                 out.push(LensTarget { name: name, test: true, offset: declared_at })
-            } else if name.as_str() == "main" && !line.as_str().starts_with(" ") {
+            } else if name.as_str() == "main" && !line.starts_with(" ") {
                 out.push(LensTarget { name: name, test: false, offset: declared_at })
             }
         }
@@ -83,9 +83,9 @@ fun str.declared_function(): String {
     var rest = self
     while rest.starts_with("@") {
         val space = rest.index_of(" ") ?: return String.from("")
-        rest = rest.substring(space + 1, rest.byte_len()).as_str().trim_start()
+        rest = rest.substring(space + 1, rest.byte_len()).trim_start()
     }
-    if rest.starts_with("pub ") { rest = rest.substring(4, rest.byte_len()).as_str().trim_start() }
+    if rest.starts_with("pub ") { rest = rest.substring(4, rest.byte_len()).trim_start() }
     if !rest.starts_with("fun ") { return String.from("") }
     val after = rest.substring(4, rest.byte_len())
     var end: uint64 = 0

@@ -18,7 +18,7 @@ fun documentation_follows_a_rule(): void {
     val answer = String.from("{\"id\":1,\"result\":{\"type\":null,\"signature\":\"f(): void\",") +
         "\"documentation\":\"Does it.\",\"byte_start\":0,\"byte_end\":0}}"
     val hover = Answer.of(answer.as_str()).hover(&TextView.of("", true))
-    assert_eq(hover.as_str().contains("```\\n---\\nDoes it.\""), true, "code, a rule, then the docs")
+    assert_eq(hover.contains("```\\n---\\nDoes it.\""), true, "code, a rule, then the docs")
 }
 
 @test
@@ -26,7 +26,7 @@ fun a_declaration_name_has_no_range(): void {
     val answer = String.from("{\"id\":1,\"result\":{\"type\":null,\"signature\":\"f(): void\",") +
         "\"documentation\":null,\"byte_start\":0,\"byte_end\":0}}"
     val hover = Answer.of(answer.as_str()).hover(&TextView.of("", true))
-    assert_eq(hover.as_str().contains("\"range\""), false, "no span to highlight")
+    assert_eq(hover.contains("\"range\""), false, "no span to highlight")
 }
 
 @test

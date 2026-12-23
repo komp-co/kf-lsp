@@ -38,7 +38,7 @@ mutating fun JsonWriter.write_hints(answer: &Answer, view: &TextView, first_line
         self.begin_object()
         self.key("position")
         self.write_position(&at)
-        self.field_string("label", label.as_str())
+        self.field_string("label", label)
         self.field_int64("kind", 1)
         self.end_object()
     }
