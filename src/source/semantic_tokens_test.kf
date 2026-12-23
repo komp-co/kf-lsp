@@ -27,3 +27,17 @@ fun a_variant_is_an_enum_member(): void {
     val tokens = Answer.of(answer).semantic_tokens(&TextView.of("Red", true))
     assert_eq(tokens.as_str(), "{\"data\":[0,0,3,5,0]}", "the legend's enumMember")
 }
+
+@test
+fun a_parameter_is_a_parameter(): void {
+    val answer = "{\"id\":1,\"result\":{\"tokens\":[{\"byte_start\":0,\"byte_end\":2,\"type\":\"parameter\"}]}}"
+    val tokens = Answer.of(answer).semantic_tokens(&TextView.of("dt", true))
+    assert_eq(tokens.as_str(), "{\"data\":[0,0,2,6,0]}", "the legend's parameter")
+}
+
+@test
+fun a_constant_is_a_readonly_variable(): void {
+    val answer = "{\"id\":1,\"result\":{\"tokens\":[{\"byte_start\":0,\"byte_end\":5,\"type\":\"constant\"}]}}"
+    val tokens = Answer.of(answer).semantic_tokens(&TextView.of("LIMIT", true))
+    assert_eq(tokens.as_str(), "{\"data\":[0,0,5,0,1]}", "a variable with the readonly modifier")
+}

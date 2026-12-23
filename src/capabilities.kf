@@ -3,6 +3,7 @@
 import json.writer.*
 import komp_lsp.manifest.manifest_commands
 import komp_lsp.source.semantic_token_legend
+import komp_lsp.source.semantic_token_modifiers
 
 /// `client/registerCapability`'s params: watch every kf.toml, kf.lock and
 /// lint.toml, which komp may rewrite outside the editor.
@@ -56,7 +57,7 @@ fun capabilities(utf8: bool): String {
     writer.key("legend")
     writer.begin_object()
     writer.field_raw("tokenTypes", semantic_token_legend().as_str())
-    writer.field_raw("tokenModifiers", "[]")
+    writer.field_raw("tokenModifiers", semantic_token_modifiers().as_str())
     writer.end_object()
     writer.field_bool("full", true)
     writer.end_object()
