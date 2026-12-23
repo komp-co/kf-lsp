@@ -26,12 +26,14 @@ mutating fun JsonWriter.write_items(answer: &Answer): void {
         var label = String.from("")
         var kind = String.from("")
         var detail = String.from("")
+        var insert_text = String.from("")
         while reader.object_has_next() {
             val key = reader.read_key()
             when key.as_str() {
                 "label" => label = reader.read_string()
                 "kind" => kind = reader.read_string()
                 "detail" => detail = reader.read_string()
+                "insert_text" => insert_text = reader.read_string()
                 _ => reader.skip_value()
             }
         }
@@ -40,6 +42,13 @@ mutating fun JsonWriter.write_items(answer: &Answer): void {
         self.field_string("label", label)
         self.field_int64("kind", completion_kind(kind))
         if !detail.is_empty() { self.field_string("detail", detail) }
+        if !insert_text.is_empty() {
+            self.field_string("insertText", insert_text)
+            // The typed prefix is matched against the name, not `self.` or ` =`.
+            val name = label.split(" ").at(0).as_str()
+            self.field_string("filterText", name)
+            if kind == "argument" { self.field_string("sortText", "0${name}") }
+        }
         self.end_object()
     }
 }
@@ -50,10 +59,13 @@ fun completion_kind(name: str): int64 {
         "method" => 2
         "function" => 3
         "field" => 5
+        "argument" => 5
         "local" => 6
         "parameter" => 6
         "trait" => 8
         "enum" => 13
+        "variant" => 20
+        "constant" => 21
         "keyword" => 14
         "struct" => 22
         _ => 1

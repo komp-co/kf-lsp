@@ -7,12 +7,17 @@ import komp_lsp.protocol.*
 /// The legend's token types, as a JSON array: a token's type is its index
 /// here, as `token_type` gives it.
 pub fun semantic_token_legend(): String {
-    return String.from("[\"variable\",\"function\",\"method\",\"property\",\"type\",\"enumMember\"]")
+    return String.from("[\"variable\",\"function\",\"method\",\"property\",\"type\",\"enumMember\",\"parameter\"]")
+}
+
+/// The legend's token modifiers; a token's modifiers are a bit set over it.
+pub fun semantic_token_modifiers(): String {
+    return String.from("[\"readonly\"]")
 }
 
 /// `textDocument/semanticTokens/full`'s result. Each token is five numbers:
 /// its line and start relative to the token before it, its length, its
-/// type and no modifiers. The compiler reports tokens in order and each on
+/// type and its modifiers. The compiler reports tokens in order and each on
 /// one line, which the encoding needs.
 pub fun Answer.semantic_tokens(view: &TextView): String {
     var writer = JsonWriter.object()
@@ -56,11 +61,14 @@ mutating fun JsonWriter.write_token_data(answer: &Answer, view: &TextView): void
         self.write_uint64(if from.line == line { from.character - character } else { from.character })
         self.write_uint64(to.character - from.character)
         self.write_int64(type_index)
-        self.write_int64(0)
+        self.write_int64(if kind == "constant" { READONLY } else { 0 })
         line = from.line
         character = from.character
     }
 }
+
+/// `readonly`'s bit in `semantic_token_modifiers`.
+val READONLY: int64 = 1
 
 /// The legend index of the compiler's name for a token; -1 for a name the
 /// legend does not hold.
@@ -72,6 +80,8 @@ fun token_type(name: str): int64 {
         "field" => 3
         "type" => 4
         "enum_member" => 5
+        "parameter" => 6
+        "constant" => 0
         _ => -1
     }
 }
