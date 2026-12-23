@@ -1,5 +1,6 @@
 import core.assert.assert_eq
 import komp_lsp.protocol.*
+import testing.test
 
 @test
 fun tokens_are_relative_to_the_one_before(): void {

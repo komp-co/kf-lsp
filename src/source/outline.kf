@@ -1,7 +1,6 @@
 // The compiler's outline answers — symbols, folding and selection ranges,
 // in byte offsets — as LSP's shapes, in lines and characters.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.*
@@ -51,15 +50,15 @@ mutating fun JsonWriter.write_symbol(reader: &var JsonReader, view: &TextView): 
         }
     }
     self.begin_object()
-    self.field_string("name", if name.is_empty() { "<anonymous>" } else { name.as_str() })
-    if !detail.is_empty() { self.field_string("detail", detail.as_str()) }
-    self.field_int64("kind", symbol_kind(kind.as_str()))
+    self.field_string("name", if name.is_empty() { "<anonymous>" } else { name })
+    if !detail.is_empty() { self.field_string("detail", detail) }
+    self.field_int64("kind", symbol_kind(kind))
     self.key("range")
     self.write_range(view, start, end)
     self.key("selectionRange")
     self.write_range(view, start, end)
     val nested = if has_children { children.finish() } else { String.from("[]") }
-    self.field_raw("children", nested.as_str())
+    self.field_raw("children", nested)
     self.end_object()
 }
 
@@ -121,7 +120,7 @@ pub fun Answer.selection(view: &TextView, offset: uint64): String {
         step.begin_object()
         step.key("range")
         step.write_range(view, ranges[i].start, ranges[i].end)
-        if !chain.is_empty() { step.field_raw("parent", chain.as_str()) }
+        if !chain.is_empty() { step.field_raw("parent", chain) }
         step.end_object()
         chain = step.finish()
     }

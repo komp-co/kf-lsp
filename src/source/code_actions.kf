@@ -2,7 +2,6 @@
 // check so that a code-action request, which a client sends on every cursor
 // move, is answered without checking again.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.protocol.*
 
@@ -22,7 +21,7 @@ pub struct Fix {
 fun Reported.fix(diagnostic: str, view: &TextView, repaired: &TextView): Fix {
     val repair = &self.repair
     var writer = JsonWriter.object()
-    writer.field_string("title", repair.title.as_str())
+    writer.field_string("title", repair.title)
     writer.field_string("kind", "quickfix")
     writer.key("diagnostics")
     writer.begin_array()
@@ -32,12 +31,12 @@ fun Reported.fix(diagnostic: str, view: &TextView, repaired: &TextView): Fix {
     writer.begin_object()
     writer.key("changes")
     writer.begin_object()
-    writer.key(repair.file.as_str().file_uri().as_str())
+    writer.key(repair.file.file_uri().as_str())
     writer.begin_array()
     writer.begin_object()
     writer.key("range")
     writer.write_range(repaired, repair.byte_start, repair.byte_end)
-    writer.field_string("newText", repair.replacement.as_str())
+    writer.field_string("newText", repair.replacement)
     writer.end_object()
     writer.end_array()
     writer.end_object()
@@ -60,7 +59,7 @@ pub fun List<Fix>.code_actions(path: str, first_line: uint64, last_line: uint64)
     while fix in &self {
         if fix.path.as_str() != path { continue }
         if fix.last_line < first_line || fix.first_line > last_line { continue }
-        writer.write_raw(fix.action.as_str())
+        writer.write_raw(fix.action)
     }
     writer.end_array()
     return writer.finish()

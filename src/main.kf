@@ -1,15 +1,15 @@
 import core.display.print
 import komp_lsp.protocol.*
-import std.env.env_var
 import std.poll.Poll
 import std.reader.Reader
 import std.stream.Stream
+import std.env.Env
 
 /// Serves one editor over stdin and stdout until it says `exit`.
 /// `KOMP_BIN` names the komp to ask about the project; `komp` on `PATH`
 /// otherwise.
 fun main(): int32 {
-    val komp = env_var("KOMP_BIN") ?: String.from("komp")
+    val komp = Env.get("KOMP_BIN") ?: String.from("komp")
     var server = Server.new(komp.as_str())
     var input = Reader.new(Stream.stdin())
     var framer = Framer.new()
@@ -18,7 +18,7 @@ fun main(): int32 {
     while true {
         while true {
             val body = framer.take(&var input) ?: break
-            val outcome = server.handle(body.as_str())
+            val outcome = server.handle(body)
             send_all(&outcome.messages)
             when (outcome.exit_code) {
                 Some(code) => return code

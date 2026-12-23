@@ -1,13 +1,12 @@
 // The project as `komp metadata` describes it: where the compiler is, where
 // the interfaces are, and each crate's root and what it loads.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import alloc.path.Path
 import std.fs.TempDir
-import std.fs.read_to_string
 import std.process.Command
+import std.fs.File
 
 @derive(Clone)
 pub struct CrateEntry {
@@ -125,7 +124,7 @@ impl Project {
             *failure = "`${komp} metadata ${root}` exited ${status.exit_code()}"
             return null
         }
-        val text = when (read_to_string(output.as_str())) {
+        val text = when (File.read(output.as_str())) {
             Ok(read) => read.clone()
             Err(error) => String.from("")
         }
@@ -164,7 +163,7 @@ impl Project {
         var best_length: uint64 = 0
         while entry in &self.crates {
             val prefix = "${entry.root}/"
-            if entry.member && path.starts_with(prefix.as_str()) && prefix.byte_len() > best_length {
+            if entry.member && path.starts_with(prefix) && prefix.byte_len() > best_length {
                 best = Option.Some(entry.clone())
                 best_length = prefix.byte_len()
             }
@@ -184,7 +183,7 @@ impl Project {
     pub fun typed_crates(entry: &CrateEntry): String {
         var writer = JsonWriter.array()
         while name in &entry.loads {
-            val loaded = self.crate_named(name.as_str()) ?: continue
+            val loaded = self.crate_named(name) ?: continue
             writer.write_crate_source(&loaded)
         }
         writer.write_crate_source(entry)
@@ -211,35 +210,35 @@ impl Project {
     /// checked against; a kflatc that predates `sources` passes them over.
     pub fun check_params(entry: &CrateEntry): String {
         var writer = JsonWriter.object()
-        writer.field_string("target_dir", self.target_dir.as_str())
+        writer.field_string("target_dir", self.target_dir)
         writer.key("crate")
         writer.begin_object()
-        writer.field_string("name", entry.name.as_str())
-        writer.field_string("root", entry.root.as_str())
+        writer.field_string("name", entry.name)
+        writer.field_string("root", entry.root)
         writer.key("loads")
         writer.begin_array()
-        while load in &entry.loads { writer.write_string(load.as_str()) }
+        while load in &entry.loads { writer.write_string(load) }
         writer.end_array()
         writer.key("lints")
         writer.begin_array()
-        while lint in &entry.lints { writer.write_string(lint.as_str()) }
+        while lint in &entry.lints { writer.write_string(lint) }
         writer.end_array()
         writer.key("lint_options")
         writer.begin_array()
-        while row in &entry.lint_options { writer.write_option_row(row.as_str()) }
+        while row in &entry.lint_options { writer.write_option_row(row) }
         writer.end_array()
         writer.end_object()
         writer.key("sources")
         writer.begin_array()
         while name in &entry.loads {
-            val loaded = self.crate_named(name.as_str()) ?: continue
+            val loaded = self.crate_named(name) ?: continue
             if !loaded.member { continue }
             writer.begin_object()
-            writer.field_string("name", loaded.name.as_str())
-            writer.field_string("root", loaded.root.as_str())
+            writer.field_string("name", loaded.name)
+            writer.field_string("root", loaded.root)
             writer.key("loads")
             writer.begin_array()
-            while load in &loaded.loads { writer.write_string(load.as_str()) }
+            while load in &loaded.loads { writer.write_string(load) }
             writer.end_array()
             writer.end_object()
         }
@@ -250,8 +249,8 @@ impl Project {
 
 mutating fun JsonWriter.write_crate_source(entry: &CrateEntry): void {
     self.begin_object()
-    self.field_string("name", entry.name.as_str())
-    self.field_string("root", entry.root.as_str())
+    self.field_string("name", entry.name)
+    self.field_string("root", entry.root)
     self.end_object()
 }
 

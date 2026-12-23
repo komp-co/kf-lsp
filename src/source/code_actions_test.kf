@@ -1,4 +1,5 @@
 import core.assert.assert_eq
+import testing.test
 
 fun checked_with_a_fix(): String {
     return String.from("{\"id\":4,\"result\":{\"errors\":1,\"diagnostics\":[") +
@@ -38,5 +39,5 @@ fun a_null_fix_offers_nothing(): void {
     val answer = String.from("{\"id\":4,\"result\":{\"errors\":1,\"diagnostics\":[") +
         "{\"schema_version\":3,\"severity\":\"error\",\"code\":null,\"message\":\"bad\"," +
         "\"byte_start\":4,\"byte_end\":6,\"file\":\"/w/a.kf\",\"line\":2,\"column\":1,\"secondary\":[],\"fix\":null}]}}"
-    assert_eq(fixes_of(answer.as_str()).is_empty(), true, "no repair")
+    assert_eq(fixes_of(answer).is_empty(), true, "no repair")
 }

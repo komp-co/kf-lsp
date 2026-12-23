@@ -2,7 +2,6 @@
 // one package's versions, a project's outdated rows, the cache's sources
 // and the installed toolchains.
 
-import alloc.list.*
 import json.reader.*
 import komp_lsp.protocol.string_at
 import komp_lsp.protocol.value_at

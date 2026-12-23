@@ -1,5 +1,6 @@
 import core.assert.assert_eq
 import komp_lsp.protocol.*
+import testing.test
 
 fun renamed(): String {
     return String.from("{\"id\":1,\"result\":{\"ok\":true,\"error\":null,") +
@@ -40,5 +41,5 @@ fun an_accepted_rename_is_no_refusal(): void {
 fun edits_are_grouped_by_file(): void {
     val texts = FixedText { text: String.from("fun add add"), utf8: true }
     val edit = Answer.of(renamed().as_str()).rename("plus", &texts)
-    assert_eq(edit.as_str().starts_with("{\"changes\":{\"file:///w/a.kf\":[{\"range\""), true, "one file, its edits")
+    assert_eq(edit.starts_with("{\"changes\":{\"file:///w/a.kf\":[{\"range\""), true, "one file, its edits")
 }

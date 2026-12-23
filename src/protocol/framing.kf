@@ -33,12 +33,12 @@ impl Framer {
                 None => {}
             }
             val line = reader.take_line() ?: return null
-            val header = line.as_str().trim_end()
+            val header = line.trim_end()
             if header.is_empty() {
                 self.body = self.named
                 self.named = null
             } else {
-                val length = content_length(header.as_str())
+                val length = content_length(header)
                 if length.is_some() { self.named = length }
             }
         }

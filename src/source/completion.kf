@@ -37,9 +37,9 @@ mutating fun JsonWriter.write_items(answer: &Answer): void {
         }
         if label.is_empty() { continue }
         self.begin_object()
-        self.field_string("label", label.as_str())
-        self.field_int64("kind", completion_kind(kind.as_str()))
-        if !detail.is_empty() { self.field_string("detail", detail.as_str()) }
+        self.field_string("label", label)
+        self.field_int64("kind", completion_kind(kind))
+        if !detail.is_empty() { self.field_string("detail", detail) }
         self.end_object()
     }
 }

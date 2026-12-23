@@ -16,19 +16,19 @@ impl Answer {
 
     /// A reader at the value the dotted `path` leads to.
     pub fun at(path: str): JsonReader? {
-        return self.text.as_str().value_at(path)
+        return self.text.value_at(path)
     }
 
     pub fun string(path: str): String? {
-        return self.text.as_str().string_at(path)
+        return self.text.string_at(path)
     }
 
     pub fun int(path: str): int64? {
-        return self.text.as_str().int_at(path)
+        return self.text.int_at(path)
     }
 
     pub fun flag(path: str): bool? {
-        return self.text.as_str().bool_at(path)
+        return self.text.bool_at(path)
     }
 }
 

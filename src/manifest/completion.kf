@@ -1,7 +1,6 @@
 // Completion in kf.toml and lint.toml: tables, keys, packages and their
 // versions, toolchains, and lints with their levels and options.
 
-import alloc.list.*
 import json.writer.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
@@ -29,19 +28,19 @@ mutating fun ManifestService.completion(path: str, manifest: &Manifest, view: &T
     while i in 0..candidates.size() {
         val item = candidates[i].clone()
         writer.begin_object()
-        writer.field_string("label", item.label.as_str())
+        writer.field_string("label", item.label)
         writer.field_int64("kind", item.kind)
-        if !item.detail.is_empty() { writer.field_string("detail", item.detail.as_str()) }
+        if !item.detail.is_empty() { writer.field_string("detail", item.detail) }
         if !item.documentation.is_empty() {
-            writer.field_raw("documentation", markdown_json(item.documentation.as_str()).as_str())
+            writer.field_raw("documentation", markdown_json(item.documentation).as_str())
         }
         writer.field_string("sortText", sort_key(i).as_str())
-        writer.field_string("filterText", item.label.as_str())
+        writer.field_string("filterText", item.label)
         writer.key("textEdit")
         writer.begin_object()
         writer.key("range")
         writer.write_range(view, at.start, offset)
-        writer.field_string("newText", item.insert.as_str())
+        writer.field_string("newText", item.insert)
         writer.end_object()
         writer.end_object()
     }
@@ -70,7 +69,7 @@ mutating fun ManifestService.project_candidates(at: &ManifestSpot): List<Candida
     var out = List.new<Candidate>()
     while i in 0..toolchains.size() {
         val detail = if i == 0 { "this komp" } else { "installed" }
-        out.push(value(toolchains[i].as_str(), detail, "", !at.quoted))
+        out.push(value(toolchains[i], detail, "", !at.quoted))
     }
     return out
 }
@@ -79,7 +78,7 @@ mutating fun ManifestService.project_candidates(at: &ManifestSpot): List<Candida
 /// or its version: newest first, yanked ones left out, each marked when the
 /// cache holds it.
 mutating fun ManifestService.package_candidates(manifest: &Manifest, at: &ManifestSpot,
-                                                dependency: bool): List<Candidate> {
+    dependency: bool): List<Candidate> {
     var out = List.new<Candidate>()
     if at.kind == SpotKind.Key {
         val catalog = self.komp.catalog()
@@ -97,13 +96,13 @@ mutating fun ManifestService.package_candidates(manifest: &Manifest, at: &Manife
     }
     if at.in_braces && at.inner_key.as_str() == "index" {
         while row in &manifest.rows {
-            if row.table.as_str() == "indexes" { out.push(value(row.key.as_str(), "index", "", !at.quoted)) }
+            if row.table.as_str() == "indexes" { out.push(value(row.key, "index", "", !at.quoted)) }
         }
         return out
     }
     if at.in_braces && at.inner_key.as_str() != "version" { return out }
-    val index = manifest.index_url_for(at.table.as_str(), at.key.as_str())
-    val versions = self.komp.versions(at.key.as_str(), index.as_str())
+    val index = manifest.index_url_for(at.table, at.key)
+    val versions = self.komp.versions(at.key, index)
     val cached = self.komp.cached_sources()
     var newest = true
     var i = versions.size()
@@ -114,7 +113,7 @@ mutating fun ManifestService.package_candidates(manifest: &Manifest, at: &Manife
         val is_cached = cached.contains(&"${at.key}@${version.version}")
         var detail = String.from(if newest { "newest" } else { "" })
         if is_cached { detail = String.from(if newest { "newest, cached" } else { "cached" }) }
-        out.push(value(version.version.as_str(), detail.as_str(), "", !at.quoted))
+        out.push(value(version.version, detail, "", !at.quoted))
         newest = false
     }
     return out
@@ -126,7 +125,7 @@ mutating fun ManifestService.lint_candidates(dir: str, at: &ManifestSpot): List<
     var out = List.new<Candidate>()
     val groups_table = at.table.as_str() == "groups"
     if at.kind == SpotKind.Key && groups_table {
-        while group in &facts.groups { out.push(value(group.as_str(), "group", "", false)) }
+        while group in &facts.groups { out.push(value(group, "group", "", false)) }
         out.push(value("all", "every lint", "", false))
         return out
     }
@@ -141,7 +140,7 @@ mutating fun ManifestService.lint_candidates(dir: str, at: &ManifestSpot): List<
     }
     if at.in_braces && at.inner_key.is_empty() {
         out.push(value("level", "", "", false))
-        val lint = facts.lint_named(at.key.as_str()) ?: return out
+        val lint = facts.lint_named(at.key) ?: return out
         while option in &lint.options {
             out.push(Candidate {
                 label: option.key.clone(), detail: "default ${option.default_value}",

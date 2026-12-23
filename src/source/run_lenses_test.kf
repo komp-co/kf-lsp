@@ -1,3 +1,4 @@
+import testing.test
 fun names(text: str): String {
     var out = String.from("")
     while target in &lens_targets(text) {

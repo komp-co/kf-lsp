@@ -1,7 +1,6 @@
 // Reading one field deep inside a JSON message, by the dotted keys that
 // lead to it through nested objects: `params.textDocument.uri`.
 
-import alloc.list.*
 import json.reader.*
 
 /// A reader standing at the value `path` leads to; `null` when a key is
@@ -15,7 +14,7 @@ pub fun str.value_at(path: str): JsonReader? {
             Some(at) => rest.substring(0, at)
             None => rest.clone()
         }
-        if !reader.find_key(key.as_str()) { return null }
+        if !reader.find_key(key) { return null }
         when (dot) {
             Some(at) => rest = rest.substring(at + 1, rest.byte_len())
             None => return Option.Some(reader)

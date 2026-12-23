@@ -1,7 +1,6 @@
 // The language server's state, and what each message from the editor does
 // to it.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.manifest.*
@@ -59,10 +58,10 @@ impl Server {
         if method.is_empty() { return Outcome { messages: messages, exit_code: null } }
         when (message.id) {
             Some(id) => {
-                val reply = self.answer(id.as_str(), method.as_str(), body, &var messages)
+                val reply = self.answer(id, method, body, &var messages)
                 messages.push(reply)
             }
-            None => self.notified(method.as_str(), body, &var messages)
+            None => self.notified(method, body, &var messages)
         }
         return Outcome { messages: messages, exit_code: null }
     }
@@ -119,13 +118,13 @@ impl Server {
     /// the server can do.
     mutating fun initialize(body: str): String {
         val root_uri = body.string_at("params.rootUri") ?: ""
-        val root = root_uri.as_str().file_path() ?: body.string_at("params.rootPath") ?: ""
+        val root = root_uri.file_path() ?: body.string_at("params.rootPath") ?: ""
         var utf8 = false
         while encoding in &body.strings_at("params.capabilities.general.positionEncodings") {
             if encoding.as_str() == "utf-8" { utf8 = true }
         }
         val run_lenses = body.bool_at("params.capabilities.experimental.kflatRunCommands") ?: false
-        self.source.configure(root.as_str(), utf8, run_lenses)
+        self.source.configure(root, utf8, run_lenses)
         val inlay_refresh = body.bool_at("params.capabilities.workspace.inlayHint.refreshSupport") ?: false
         val watching = "params.capabilities.workspace.didChangeWatchedFiles.dynamicRegistration"
         self.watch_files = body.bool_at(watching) ?: false
@@ -139,34 +138,34 @@ impl Server {
             "initialized" => {
                 if self.watch_files {
                     val params = watched_manifests()
-                    messages.push(server_request("komp-lsp-watch", "client/registerCapability", params.as_str()))
+                    messages.push(server_request("komp-lsp-watch", "client/registerCapability", params))
                 }
             }
             "workspace/didChangeWatchedFiles" => {
-                while path in &changed_paths(body) { self.manifest_changed(path.as_str(), messages) }
+                while path in &changed_paths(body) { self.manifest_changed(path, messages) }
             }
             "textDocument/didOpen" => {
                 val text = body.string_at("params.textDocument.text") ?: return
-                self.edited(body, text.as_str(), messages)
+                self.edited(body, text, messages)
             }
             "textDocument/didChange" => {
                 val text = last_change_text(body) ?: return
-                self.edited(body, text.as_str(), messages)
+                self.edited(body, text, messages)
             }
             "textDocument/didSave" => {
                 val uri = body.string_at("params.textDocument.uri") ?: return
-                val path = uri.as_str().file_path() ?: return
-                if path.as_str().ends_with(".kf") { self.source.saved(path.as_str()) }
-                self.manifest_changed(path.as_str(), messages)
+                val path = uri.file_path() ?: return
+                if path.ends_with(".kf") { self.source.saved(path) }
+                self.manifest_changed(path, messages)
             }
             "textDocument/didClose" => {
                 val uri = body.string_at("params.textDocument.uri") ?: return
-                val path = self.documents.path_of(uri.as_str()) ?: return
-                self.documents.close(uri.as_str())
-                if path.as_str().is_manifest() {
-                    self.manifests.closed(path.as_str(), messages)
+                val path = self.documents.path_of(uri) ?: return
+                self.documents.close(uri)
+                if path.is_manifest() {
+                    self.manifests.closed(path, messages)
                 } else {
-                    self.source.closed(path.as_str(), messages)
+                    self.source.closed(path, messages)
                 }
             }
             _ => {}
@@ -177,12 +176,12 @@ impl Server {
     /// compiler.
     mutating fun edited(body: str, text: str, messages: &var List<String>): void {
         val uri = body.string_at("params.textDocument.uri") ?: return
-        val path = uri.as_str().file_path() ?: return
-        self.documents.open(uri.as_str(), path.as_str(), text)
-        if path.as_str().is_manifest() {
-            self.manifests.edited(path.as_str(), text, messages)
+        val path = uri.file_path() ?: return
+        self.documents.open(uri, path, text)
+        if path.is_manifest() {
+            self.manifests.edited(path, text, messages)
         } else {
-            self.source.edited(path.as_str(), text, messages)
+            self.source.edited(path, text, messages)
         }
     }
 }
@@ -206,7 +205,7 @@ fun changed_paths(body: str): List<String> {
                 reader.skip_value()
                 continue
             }
-            val path = reader.read_string().as_str().file_path()
+            val path = reader.read_string().file_path()
             if path.is_some() { out.push(path ?: String.from("")) }
         }
     }

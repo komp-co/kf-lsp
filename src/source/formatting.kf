@@ -1,13 +1,12 @@
 // `textDocument/formatting`: the open text run through `komp fmt`, which
 // uses the formatter the project pins, and handed back as one edit.
 
-import alloc.list.*
 import alloc.path.Path
 import json.writer.*
 import komp_lsp.protocol.*
 import std.fs.TempDir
-import std.fs.write_text
 import std.process.Command
+import std.fs.File
 
 /// One edit replacing the whole of `path`'s open text with `komp fmt`'s
 /// result; no edits when it is formatted already, or the formatter could
@@ -16,10 +15,10 @@ pub mutating fun SourceService.format(path: str, documents: &Documents, messages
     val text = documents.text_of(path)
     val scratch = TempDir.new("komp-lsp-fmt")
     val copy = "${scratch.path().as_str()}/${path.file_name()}"
-    if write_text(copy.as_str(), text.as_str()).is_err() { return String.from("[]") }
+    if File.write(copy.as_str(), text.as_str()).is_err() { return String.from("[]") }
     var command = Command.new(self.komp.as_str())
     command.arg("fmt")
-    command.arg(copy.as_str())
+    command.arg(copy)
     command.current_dir(Path.new(self.crate_dir(path).as_str()))
     command.stdout_to(Path.new("/dev/null"))
     if !command.status().success() {
@@ -29,7 +28,7 @@ pub mutating fun SourceService.format(path: str, documents: &Documents, messages
         }
         return String.from("[]")
     }
-    val formatted = disk_text(copy.as_str())
+    val formatted = disk_text(copy)
     if formatted.is_empty() || formatted.as_str() == text.as_str() { return String.from("[]") }
     val view = TextView.of(text.as_str(), self.utf8)
     var writer = JsonWriter.new()
@@ -37,7 +36,7 @@ pub mutating fun SourceService.format(path: str, documents: &Documents, messages
     writer.begin_object()
     writer.key("range")
     writer.write_range(&view, 0, text.byte_len())
-    writer.field_string("newText", formatted.as_str())
+    writer.field_string("newText", formatted)
     writer.end_object()
     writer.end_array()
     return writer.finish()

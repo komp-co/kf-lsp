@@ -1,7 +1,6 @@
 // The compiler's `rename` answer as LSP's prepare-rename and rename
 // results.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.*
@@ -37,8 +36,8 @@ pub fun Answer.rename(new_name: str, files: &dyn FileText): String {
     writer.key("changes")
     writer.begin_object()
     while file in &paths {
-        val view = files.view_of(file.as_str())
-        writer.key(file.as_str().file_uri().as_str())
+        val view = files.view_of(file)
+        writer.key(file.file_uri().as_str())
         writer.begin_array()
         while edit in &edits {
             if edit.file.as_str() != file.as_str() { continue }

@@ -2,7 +2,6 @@
 // and the Fetch and Update all lenses. What a finished job reports is
 // republished on the project's open manifests.
 
-import alloc.list.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
 
@@ -23,8 +22,8 @@ pub mutating fun ManifestService.execute(body: str, messages: &var List<String>)
     val command = body.string_at("params.command") ?: return
     val arguments = body.strings_at("params.arguments")
     if arguments.is_empty() { return }
-    if command.as_str() == "komp.fetch" { self.queue(JobKind.Fetch, arguments[0].as_str(), messages) }
-    if command.as_str() == "komp.update" { self.queue(JobKind.Update, arguments[0].as_str(), messages) }
+    if command.as_str() == "komp.fetch" { self.queue(JobKind.Fetch, arguments[0], messages) }
+    if command.as_str() == "komp.update" { self.queue(JobKind.Update, arguments[0], messages) }
 }
 
 /// How long until a running job is looked at again; `null` when none runs.
@@ -39,7 +38,7 @@ pub mutating fun ManifestService.run_due_jobs(documents: &Documents): List<Strin
     val finished = self.jobs[0].poll() ?: return messages
     self.jobs = List.new<KompJob>()
     self.finished(&finished, &var messages)
-    self.republish(finished.dir.as_str(), documents, &var messages)
+    self.republish(finished.dir, documents, &var messages)
     self.start_next(&var messages)
     return messages
 }
@@ -48,8 +47,8 @@ pub mutating fun ManifestService.run_due_jobs(documents: &Documents): List<Strin
 /// client that allows it to redraw its inlay hints.
 mutating fun ManifestService.republish(dir: str, documents: &Documents, messages: &var List<String>): void {
     while path in &self.open.clone() {
-        if path.as_str().parent_dir().as_str() == dir {
-            self.publish(path.as_str(), documents.text_of(path.as_str()).as_str(), messages)
+        if path.parent_dir().as_str() == dir {
+            self.publish(path, documents.text_of(path).as_str(), messages)
         }
     }
     if self.inlay_refresh {
@@ -85,7 +84,7 @@ mutating fun ManifestService.start_next(messages: &var List<String>): void {
 /// that failed or no longer does.
 mutating fun ManifestService.finished(job: &FinishedJob, messages: &var List<String>): void {
     val dir = job.dir.as_str()
-    val printed: str = job.output.as_str().trim()
+    val printed: str = job.output.trim()
     if job.kind == JobKind.Refresh {
         if job.success {
             self.komp.learned_outdated(dir, printed)

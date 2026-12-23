@@ -12,11 +12,11 @@ pub struct Span {
 /// `null` when the row writes none.
 pub fun Manifest.requirement_span(row: &ManifestRow): Span? {
     val value = self.value_of(row)
-    if value.as_str().starts_with("{") {
-        val member = value.as_str().member_value_start("version") ?: return null
-        return quoted_span(value.as_str(), member, row.value_start)
+    if value.starts_with("{") {
+        val member = value.member_value_start("version") ?: return null
+        return quoted_span(value, member, row.value_start)
     }
-    return quoted_span(value.as_str(), 0, row.value_start)
+    return quoted_span(value, 0, row.value_start)
 }
 
 /// `requirement` raised to take `newest`, written with as many parts as it
@@ -64,11 +64,11 @@ fun str.member_value_start(key: str): uint64? {
     var rest_start: uint64 = 1
     while rest_start < self.byte_len() {
         val rest = self.substring(rest_start, self.byte_len())
-        val comma = unquoted_index(rest.as_str(), 44) ?: rest.byte_len() as int64
+        val comma = unquoted_index(rest, 44) ?: rest.byte_len() as int64
         val member = rest.substring(0, comma as uint64)
-        val equals = unquoted_index(member.as_str(), 61) ?: -1
+        val equals = unquoted_index(member, 61) ?: -1
         val head = member.substring(0, if equals > 0 { equals as uint64 } else { 0 })
-        val name: str = head.as_str().trim()
+        val name: str = head.trim()
         if equals > 0 && name == key {
             return Option.Some(rest_start + equals as uint64 + 1)
         }

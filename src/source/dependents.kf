@@ -3,7 +3,6 @@
 // komp writes the interfaces again in the background, and the workspace
 // crates that load one that changed are checked against it.
 
-import alloc.list.*
 import komp_lsp.komp.*
 import komp_lsp.protocol.*
 
@@ -30,7 +29,7 @@ pub mutating fun SourceService.saved(path: str): void {
         if saved.name.as_str() == entry.name.as_str() { known = true }
     }
     if !known {
-        val before = disk_text(self.interface_path(entry.name.as_str()).as_str())
+        val before = disk_text(self.interface_path(entry.name).as_str())
         self.saved_crates.push(SavedCrate { name: entry.name.clone(), interface: before })
     }
     if self.rebuild.is_empty() { self.start_rebuild() } else { self.rebuild_again = true }
@@ -60,7 +59,7 @@ mutating fun SourceService.run_due_rebuild(documents: &Documents): List<String> 
     self.saved_crates = List.new<SavedCrate>()
     var changed = List.new<String>()
     while crate in &saved {
-        val now = disk_text(self.interface_path(crate.name.as_str()).as_str())
+        val now = disk_text(self.interface_path(crate.name).as_str())
         if now.as_str() != crate.interface.as_str() { changed.push(crate.name.clone()) }
     }
     if changed.is_empty() { return messages }

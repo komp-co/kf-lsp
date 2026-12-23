@@ -1,5 +1,6 @@
 import core.assert.assert_eq
 import komp_lsp.protocol.*
+import testing.test
 
 fun source(): str {
     return "struct P {\n    x: int32\n}\n"
@@ -32,7 +33,7 @@ fun a_range_over_lines_folds(): void {
     val answer = "{\"id\":2,\"result\":{\"ranges\":[{\"byte_start\":0,\"byte_end\":25,\"kind\":\"region\"}]}}"
     val folds = Answer.of(answer).folding(&TextView.of(source(), false))
     assert_eq(folds.as_str(), "[{\"startLine\":0,\"endLine\":2,\"kind\":\"region\"}]",
-              "lines 0 to 2")
+        "lines 0 to 2")
 }
 
 @test
@@ -56,5 +57,5 @@ fun selection_links_each_range_to_its_parent(): void {
 fun no_selection_is_an_empty_range_at_the_offset(): void {
     val answer = "{\"id\":3,\"result\":{\"ranges\":[]}}"
     assert_eq(Answer.of(answer).selection(&TextView.of(source(), false), 11).as_str(),
-              "{\"range\":{\"start\":{\"line\":1,\"character\":0},\"end\":{\"line\":1,\"character\":0}}}", "empty")
+        "{\"range\":{\"start\":{\"line\":1,\"character\":0},\"end\":{\"line\":1,\"character\":0}}}", "empty")
 }

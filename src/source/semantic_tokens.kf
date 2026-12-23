@@ -46,7 +46,7 @@ mutating fun JsonWriter.write_token_data(answer: &Answer, view: &TextView): void
                 _ => reader.skip_value()
             }
         }
-        val type_index = token_type(kind.as_str())
+        val type_index = token_type(kind)
         if type_index < 0 { continue }
         val from = walker.advance_to(view, start)
         val to = walker.advance_to(view, end)

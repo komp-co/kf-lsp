@@ -1,7 +1,5 @@
+import std.fs.File
 // The documents the editor has open, and their text as it last sent it.
-
-import alloc.list.*
-import std.fs.read_to_string
 
 @derive(Clone)
 pub struct Documents {
@@ -59,7 +57,7 @@ impl Documents {
             Some(text) => return text.clone()
             None => {}
         }
-        return when (read_to_string(path)) {
+        return when (File.read(path)) {
             Ok(text) => text.clone()
             Err(_error) => String.from("")
         }

@@ -1,7 +1,6 @@
 // A `kflatc serve` check answer, turned into LSP diagnostics grouped by the
 // file they are about.
 
-import alloc.list.*
 import json.reader.*
 import json.writer.*
 import komp_lsp.protocol.*
@@ -44,10 +43,10 @@ impl FileDiagnostics {
     /// `textDocument/publishDiagnostics` for the file.
     pub fun notification(): String {
         var writer = JsonWriter.object()
-        writer.field_string("uri", self.path.as_str().file_uri().as_str())
+        writer.field_string("uri", self.path.file_uri().as_str())
         writer.key("diagnostics")
         writer.begin_array()
-        while item in &self.items { writer.write_raw(item.as_str()) }
+        while item in &self.items { writer.write_raw(item) }
         writer.end_array()
         return notification("textDocument/publishDiagnostics", writer.finish().as_str())
     }
@@ -63,15 +62,15 @@ pub fun Answer.diagnostics_by_file(files: &dyn FileText): List<FileDiagnostics>?
     while reader.array_has_next() {
         val reported = read_reported(&var reader)
         if reported.file.is_empty() { continue }
-        val view = files.view_of(reported.file.as_str())
+        val view = files.view_of(reported.file)
         val item = reported.lsp_diagnostic(&view)
-        if out.position_of_path(reported.file.as_str()).is_none() {
+        if out.position_of_path(reported.file).is_none() {
             out.push(FileDiagnostics { path: reported.file.clone(), items: List.new<String>(), fixes: List.new<Fix>() })
         }
-        val at = out.position_of_path(reported.file.as_str()) ?: 0
+        val at = out.position_of_path(reported.file) ?: 0
         if !reported.repair.file.is_empty() {
-            val repaired = files.view_of(reported.repair.file.as_str())
-            out[at].fixes.push(reported.fix(item.as_str(), &view, &repaired))
+            val repaired = files.view_of(reported.repair.file)
+            out[at].fixes.push(reported.fix(item, &view, &repaired))
         }
         out[at].items.push(item)
     }
@@ -109,7 +108,7 @@ fun read_reported(reader: &var JsonReader): Reported {
             }
         }
     }
-    if repair.file.is_empty() && !repair.title.is_empty() { repair = repair.in_file(file.as_str()) }
+    if repair.file.is_empty() && !repair.title.is_empty() { repair = repair.in_file(file) }
     return Reported {
         severity: severity, code: code, message: message, byte_start: byte_start, byte_end: byte_end, file: file,
         repair: repair
@@ -165,10 +164,10 @@ fun Reported.lsp_diagnostic(view: &TextView): String {
     writer.key("end")
     writer.write_position(&end)
     writer.end_object()
-    writer.field_int64("severity", lsp_severity(self.severity.as_str()))
-    if !self.code.is_empty() { writer.field_string("code", self.code.as_str()) }
+    writer.field_int64("severity", lsp_severity(self.severity))
+    if !self.code.is_empty() { writer.field_string("code", self.code) }
     writer.field_string("source", "kflatc")
-    writer.field_string("message", self.message.as_str())
+    writer.field_string("message", self.message)
     return writer.finish()
 }
 
